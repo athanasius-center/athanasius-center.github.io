@@ -748,3 +748,73 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
     b.blur();
   });
 })();
+
+/* قائمة تشغيل الصوت: بتفتكر آخر محاضرة وآخر ثانية، وبتكمّل من هناك، وبتكمل اللي بعدها */
+(function(){
+  var KEY = 'audio:last';
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){ return null; } }
+  function store(o){ try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} }
+  function allCards(){ return [].slice.call(document.querySelectorAll('.audio-card[data-src]')); }
+  function snap(){
+    if(!currentCard || !currentCard.dataset.src) return null;
+    var t = currentCard.querySelector('.card-title');
+    return {src: currentCard.dataset.src, slug: currentCard.dataset.slug || '',
+            title: t ? t.textContent : '', t: audio.currentTime || 0, at: Date.now()};
+  }
+  var last = 0;
+  audio.addEventListener('timeupdate', function(){
+    var n = Date.now(); if(n - last < 3000) return; last = n;
+    var s = snap(); if(s) store(s);
+  });
+  ['pause', 'ended'].forEach(function(ev){
+    audio.addEventListener(ev, function(){ var s = snap(); if(s) store(s); });
+  });
+
+  /* الشريط: كمّل من حيث ما وقفت */
+  var grid = document.getElementById('audioGrid');
+  if(!grid) return;
+  var bar = document.createElement('div');
+  bar.className = 'resume-bar hidden';
+  bar.innerHTML = '<button type="button" class="resume-play">كمّل من حيث ما وقفت</button>' +
+                  '<span class="resume-title"></span>' +
+                  '<button type="button" class="resume-x" aria-label="امسح المحفوظ">✕</button>';
+  grid.parentNode.insertBefore(bar, grid);
+  var label = bar.querySelector('.resume-title');
+
+  function findCard(src){
+    return allCards().filter(function(c){ return c.dataset.src === src; })[0] || null;
+  }
+  function paint(){
+    var s = load();
+    if(!s || !s.src || !(s.t > 5) || !findCard(s.src)){ bar.classList.add('hidden'); return; }
+    var mins = Math.floor(s.t / 60);
+    label.textContent = s.title + ' · الدقيقة ' + (typeof ar === 'function' ? ar(mins) : mins);
+    bar.classList.remove('hidden');
+  }
+  paint();
+
+  bar.querySelector('.resume-play').addEventListener('click', function(){
+    var s = load(); if(!s) return;
+    var card = findCard(s.src); if(!card) return;
+    card.scrollIntoView({block: 'center'});
+    playCard(card);
+    var seek = function(){ try{ audio.currentTime = s.t; }catch(e){} audio.removeEventListener('loadedmetadata', seek); };
+    if(audio.readyState >= 1) seek();
+    else audio.addEventListener('loadedmetadata', seek);
+    bar.classList.add('hidden');
+  });
+  bar.querySelector('.resume-x').addEventListener('click', function(){
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    bar.classList.add('hidden');
+  });
+
+  /* لما محاضرة تخلص، اللي بعدها بتشتغل لوحدها */
+  audio.addEventListener('ended', function(){
+    var cards = allCards();
+    var i = currentCard ? cards.indexOf(currentCard) : -1;
+    var next = i >= 0 ? cards[i + 1] : null;
+    if(!next){ try{ localStorage.removeItem(KEY); }catch(e){} paint(); return; }
+    next.scrollIntoView({block: 'center'});
+    playCard(next);
+  });
+})();

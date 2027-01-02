@@ -590,3 +590,15 @@ h1,h2,h3{font-family:'Amiri',Georgia,serif;font-weight:700;line-height:1.4;margi
   .bk3d{animation:none}
   .bk:hover .bk3d,.bk:focus-within .bk3d{transform:rotateX(4deg) rotateY(158deg)}
 }
+
+/* بحث الإصدارات */
+.search-wrap{margin:14px 0 4px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pub-search{
+  flex:1 1 260px;min-width:0;font:inherit;font-size:15px;padding:11px 16px;color:var(--maroon);
+  background:#fffdf7;border:1px solid rgba(169,133,60,.5);border-radius:999px;outline:none;
+  box-shadow:inset 0 1px 2px rgba(58,16,23,.06)
+}
+.pub-search::placeholder{color:rgba(58,16,23,.42)}
+.pub-search:focus{border-color:var(--maroon);box-shadow:0 0 0 3px rgba(169,133,60,.18)}
+.search-empty{font-size:13.5px;color:rgba(58,16,23,.65)}
+.card.noq{display:none!important}

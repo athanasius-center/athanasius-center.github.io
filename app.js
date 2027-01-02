@@ -580,3 +580,38 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openDeep);
   else setTimeout(openDeep, 0);
 })();
+
+/* بحث في الإصدارات: بيتجاهل التشكيل والهمزات والتاء المربوطة وأل التعريف */
+(function(){
+  var q = document.getElementById('pubQ');
+  if(!q) return;
+  var grid = document.querySelector('#tab-publications .grid');
+  if(!grid) return;
+  var empty = document.getElementById('pubEmpty');
+  function norm(s){
+    return (s || '').toString()
+      .replace(/[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g, '')
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+      .replace(/[\u0649\u064A]/g, '\u064A')
+      .replace(/\u0629/g, '\u0647')
+      .replace(/[\u0624\u0626]/g, '\u0621')
+      .replace(/[^\u0621-\u064A0-9a-zA-Z\s]/g, ' ')
+      .replace(/(^|\s)\u0627\u0644/g, '$1')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+  }
+  var items = [].slice.call(grid.querySelectorAll('.card'));
+  items.forEach(function(c){ c.dataset.norm = norm(c.textContent + ' ' + (c.dataset.title || '')); });
+  function run(){
+    var t = norm(q.value), shown = 0;
+    items.forEach(function(c){
+      var hit = !t || c.dataset.norm.indexOf(t) >= 0;
+      c.classList.toggle('noq', !hit);
+      if(hit && !c.hidden) shown++;
+    });
+    if(empty) empty.classList.toggle('hidden', shown > 0 || !t);
+  }
+  q.addEventListener('input', run);
+  q.addEventListener('search', run);
+})();

@@ -328,7 +328,6 @@ async function openPdf(url, title){
   pdfKey = url;
   pdfTitle.textContent = title || '';
   pdfDl.href = url;
-  if(window.bookOfflineInfo) window.bookOfflineInfo(null, 0, url);
   cnt.textContent = '…';
   stage.querySelector('.pdf-loading')?.remove();
   canvas.style.display = 'none';
@@ -384,7 +383,6 @@ function openImg(dir, count, title, dl){
   canvas.style.display = 'none';
   stage.querySelector('.pdf-loading')?.remove();
   pdfPage = Math.min(Math.max(1, pdfLoad(dir)), count);
-  if(window.bookOfflineInfo) window.bookOfflineInfo(dir, count, dl);
   showImg();
   if(window.__applyPdfMode) window.__applyPdfMode();
 }
@@ -619,209 +617,6 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
   q.addEventListener('search', run);
 })();
 
-/* نزّل الكتاب للقراءة من غير نت: بنحفظ صفحات الكتاب في الكاش بتاع المتصفح */
-(function(){
-  var btn = document.getElementById('pdfOffline');
-  var note = document.getElementById('pdfOfflineNote');
-  if(!btn || !note) return;
-  var dir = null, pages = 0, pdf = null, busy = false;
-  function say(t){ note.textContent = t || ''; }
-  function arN(n){ try{ return ar(n); }catch(e){ return String(n); } }
-
-  if('serviceWorker' in navigator){
-    try{ navigator.serviceWorker.register('sw.js'); }catch(e){}
-  }
-
-  window.bookOfflineInfo = function(d, p, f){
-    dir = d; pages = p || 0; pdf = f || null;
-    if(!('caches' in window)){ btn.hidden = true; return; }
-    btn.hidden = false;
-    say('');
-    btn.textContent = 'حفظ للقراءة من غير نت';
-    if(dir && pages) cachedCount().then(function(n){
-      if(n >= pages){ btn.textContent = 'محفوظ ✓'; say(''); }
-      else if(n > 0){ say('اتحفظ ' + arN(n) + ' من ' + arN(pages) + ' صفحة'); }
-    });
-  };
-
-  function cacheName(){ return 'book-' + String(dir || pdf || 'x').replace(/[^0-9a-zA-Z]/g, ''); }
-  async function cachedCount(){
-    try{
-      var c = await caches.open(cacheName());
-      var keys = await c.keys();
-      return keys.filter(function(k){ return /\.(jpg|jpeg|png)$/i.test(k.url); }).length;
-    }catch(e){ return 0; }
-  }
-
-  async function save(){
-    if(busy) return;
-    if(!dir && !pdf){ say('مفيش كتاب مفتوح'); return; }
-    busy = true; btn.disabled = true;
-    try{
-      var c = await caches.open(cacheName());
-      var done = 0, miss = 0;
-      if(dir && pages){
-        for(var i = 1; i <= pages; i++){
-          var names = [dir + i + '.jpg', dir + 'p-' + (i < 10 ? '0' : '') + i + '.jpg'];
-          var ok = false;
-          for(var k = 0; k < names.length; k++){
-            try{
-              if(await c.match(names[k])){ ok = true; break; }
-              var r = await fetch(names[k], {cache: 'reload'});
-              if(r && r.ok){ await c.put(names[k], r.clone()); ok = true; break; }
-            }catch(e){}
-          }
-          if(!ok) miss++;
-          done++;
-          say('بيتحفظ… ' + arN(done) + ' / ' + arN(pages));
-        }
-      }
-      if(pdf){
-        try{ var rp = await fetch(pdf, {cache: 'reload'}); if(rp && rp.ok) await c.put(pdf, rp.clone()); }catch(e){}
-      }
-      if(navigator.storage && navigator.storage.persist){ try{ await navigator.storage.persist(); }catch(e){} }
-      if(miss){ say('اتحفظ ' + arN(pages - miss) + ' من ' + arN(pages) + ' صفحة'); }
-      else { say(''); btn.textContent = 'محفوظ ✓'; }
-    }catch(e){
-      say('ماعرفتش أحفظ الكتاب');
-    }
-    busy = false; btn.disabled = false;
-  }
-  btn.addEventListener('click', save);
-})();
-
-/* مشاركة: واتساب / فيسبوك / نسخ الرابط — بالعنوان ولينك الكتاب نفسه */
-(function(){
-  function openExt(u){ window.open(u, '_blank', 'noopener'); }
-  function act(s){
-    var kind = s.getAttribute('data-share');
-    var url = s.getAttribute('data-url');
-    var title = s.getAttribute('data-title') || '';
-    if(!url) return;
-    if(kind === 'wa'){
-      openExt('https://wa.me/?text=' + encodeURIComponent(title ? title + '\n' + url : url));
-    } else if(kind === 'fb'){
-      openExt('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url));
-    } else if(kind === 'copy'){
-      var label = s.textContent;
-      var done = function(){ s.textContent = 'اتنسخ ✓'; setTimeout(function(){ s.textContent = label; }, 1600); };
-      if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(url).then(done, function(){ window.prompt('انسخ الرابط', url); });
-      } else {
-        window.prompt('انسخ الرابط', url);
-      }
-    }
-  }
-  document.addEventListener('click', function(e){
-    var s = e.target.closest && e.target.closest('.share-btn');
-    if(!s) return;
-    e.preventDefault(); e.stopPropagation(); act(s);
-  }, true);
-  document.addEventListener('keydown', function(e){
-    if(e.key !== 'Enter' && e.key !== ' ') return;
-    var s = e.target.closest && e.target.closest('.share-btn');
-    if(!s) return;
-    e.preventDefault(); e.stopPropagation(); act(s);
-  }, true);
-})();
-
-/* لينك مباشر لمحاضرة صوتية: audio.html#a-001 بيفتح المشغل على طول */
-(function(){
-  function openAudio(){
-    var m = /^#a-([A-Za-z0-9_-]+)$/.exec(location.hash || '');
-    if(!m) return;
-    var c = document.querySelector('.audio-card[data-slug="' + m[1] + '"]');
-    if(!c) return;
-    c.scrollIntoView({block: 'center'});
-    if(typeof openPlayer === 'function') openPlayer(c);
-  }
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openAudio);
-  else setTimeout(openAudio, 0);
-})();
-
-/* ابدأ الكتاب من الأول: بيمسح الصفحة المحفوظة بس، مش التحميل */
-(function(){
-  var b = document.querySelector('[data-pdf-reset]');
-  if(!b) return;
-  b.addEventListener('click', function(){
-    try{ localStorage.removeItem('pdf:' + (imgMode ? imgDir : pdfKey)); }catch(e){}
-    pdfPage = 1;
-    if(imgMode) showImg();
-    else if(pdfDoc) pdfRender();
-    b.blur();
-  });
-})();
-
-/* قائمة تشغيل الصوت: بتفتكر آخر محاضرة وآخر ثانية، وبتكمّل من هناك، وبتكمل اللي بعدها */
-(function(){
-  var KEY = 'audio:last';
-  function load(){ try{ return JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){ return null; } }
-  function store(o){ try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} }
-  function allCards(){ return [].slice.call(document.querySelectorAll('.audio-card[data-src]')); }
-  function snap(){
-    if(!currentCard || !currentCard.dataset.src) return null;
-    var t = currentCard.querySelector('.card-title');
-    return {src: currentCard.dataset.src, slug: currentCard.dataset.slug || '',
-            title: t ? t.textContent : '', t: audio.currentTime || 0, at: Date.now()};
-  }
-  var last = 0;
-  audio.addEventListener('timeupdate', function(){
-    var n = Date.now(); if(n - last < 3000) return; last = n;
-    var s = snap(); if(s) store(s);
-  });
-  ['pause', 'ended'].forEach(function(ev){
-    audio.addEventListener(ev, function(){ var s = snap(); if(s) store(s); });
-  });
-
-  /* الشريط: كمّل من حيث ما وقفت */
-  var grid = document.getElementById('audioGrid');
-  if(!grid) return;
-  var bar = document.createElement('div');
-  bar.className = 'resume-bar hidden';
-  bar.innerHTML = '<button type="button" class="resume-play">كمّل من حيث ما وقفت</button>' +
-                  '<span class="resume-title"></span>' +
-                  '<button type="button" class="resume-x" aria-label="امسح المحفوظ">✕</button>';
-  grid.parentNode.insertBefore(bar, grid);
-  var label = bar.querySelector('.resume-title');
-
-  function findCard(src){
-    return allCards().filter(function(c){ return c.dataset.src === src; })[0] || null;
-  }
-  function paint(){
-    var s = load();
-    if(!s || !s.src || !(s.t > 5) || !findCard(s.src)){ bar.classList.add('hidden'); return; }
-    var mins = Math.floor(s.t / 60);
-    label.textContent = s.title + ' · الدقيقة ' + (typeof ar === 'function' ? ar(mins) : mins);
-    bar.classList.remove('hidden');
-  }
-  paint();
-
-  bar.querySelector('.resume-play').addEventListener('click', function(){
-    var s = load(); if(!s) return;
-    var card = findCard(s.src); if(!card) return;
-    card.scrollIntoView({block: 'center'});
-    playCard(card);
-    var seek = function(){ try{ audio.currentTime = s.t; }catch(e){} audio.removeEventListener('loadedmetadata', seek); };
-    if(audio.readyState >= 1) seek();
-    else audio.addEventListener('loadedmetadata', seek);
-    bar.classList.add('hidden');
-  });
-  bar.querySelector('.resume-x').addEventListener('click', function(){
-    try{ localStorage.removeItem(KEY); }catch(e){}
-    bar.classList.add('hidden');
-  });
-
-  /* لما محاضرة تخلص، اللي بعدها بتشتغل لوحدها */
-  audio.addEventListener('ended', function(){
-    var cards = allCards();
-    var i = currentCard ? cards.indexOf(currentCard) : -1;
-    var next = i >= 0 ? cards[i + 1] : null;
-    if(!next){ try{ localStorage.removeItem(KEY); }catch(e){} paint(); return; }
-    next.scrollIntoView({block: 'center'});
-    playCard(next);
-  });
-})();
-
 /* وضع القراءة: صفحة واحدة أو تمرير مستمر، وبيتحفظ الاختيار على الجهاز */
 (function(){
   var modeBtn = document.querySelector('[data-pdf-mode]');
@@ -926,4 +721,16 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
 
   window.__applyPdfMode = apply;
   label();
+})();
+
+/* شيل أي service worker قديم كان متسجل من نسخة سابقة، وامسح الكاش بتاعه */
+(function(){
+  try{
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); }).catch(function(){});
+    }
+    if('caches' in window){
+      caches.keys().then(function(ks){ ks.forEach(function(k){ caches.delete(k); }); }).catch(function(){});
+    }
+  }catch(e){}
 })();

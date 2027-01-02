@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=65">
+<link rel="stylesheet" href="style.css?v=66">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -149,10 +149,10 @@
       <button type="button" data-pdf-next aria-label="الصفحة التالية">›</button>
       <button type="button" data-pdf-zoom-out aria-label="تصغير">−</button>
       <button type="button" data-pdf-zoom-in aria-label="تكبير">+</button>
-      <a id="pdfDl" href="#" download aria-label="تحميل ملف الـ PDF">تحميل PDF</a>
+      <a id="pdfDl" href="#" download aria-label="تحميل ملف الـ PDF" title="تحميل PDF"><svg viewBox="0 0 24 24" aria-hidden="true" width="17" height="17"><path fill="currentColor" d="M12 3v10.2l3.6-3.6 1.4 1.4L12 16.4 6.9 11l1.4-1.4L12 13.2V3zM5 18h14v2H5z"/></svg></a>
       <button type="button" id="pdfOffline" aria-label="حفظ الكتاب للقراءة من غير نت">حفظ للقراءة من غير نت</button>
-      <button type="button" data-pdf-mode aria-label="طريقة العرض">صفحة واحدة</button>
-      <button type="button" data-pdf-reset aria-label="ابدأ الكتاب من الأول">من الأول</button>
+      <button type="button" data-pdf-mode aria-label="طريقة العرض: صفحة واحدة أو تمرير" title="طريقة العرض"><svg viewBox="0 0 24 24" aria-hidden="true" width="17" height="17"><path fill="currentColor" d="M4 4h16v6H4zm0 8h16v2H4zm0 4h16v4H4z"/></svg></button>
+      <button type="button" data-pdf-reset aria-label="ابدأ الكتاب من الأول" title="من الأول"><svg viewBox="0 0 24 24" aria-hidden="true" width="17" height="17"><path fill="currentColor" d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
       <span class="pdf-offline-note" id="pdfOfflineNote" aria-live="polite"></span>
       <button type="button" id="pdfClose" aria-label="إغلاق">✕</button>
     </div>
@@ -172,6 +172,6 @@
   </div>
 </div>
 
-<script src="app.js?v=51"></script>
+<script src="app.js?v=52"></script>
 </body>
 </html>

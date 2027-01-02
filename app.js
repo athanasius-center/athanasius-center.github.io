@@ -561,3 +561,22 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
     if(suppress){ suppress = false; e.preventDefault(); e.stopPropagation(); }
   }, true);
 })();
+
+/* لينك مباشر لكل كتاب: publications.html#book-062 بيفتح الكتاب على طول */
+(function(){
+  function openDeep(){
+    var m = /^#book-([A-Za-z0-9_-]+)$/.exec(location.hash || '');
+    if(!m) return;
+    var el = document.querySelector('[data-slug="' + m[1] + '"]');
+    if(!el) return;
+    var b = el.querySelector('.bk-open') || el;
+    var pdf = b.getAttribute('data-pdf') || el.getAttribute('data-pdf');
+    var dir = b.getAttribute('data-pdf-img') || el.getAttribute('data-pdf-img');
+    var pages = parseInt((b.getAttribute('data-pages') || el.getAttribute('data-pages') || '0'), 10);
+    var title = b.getAttribute('data-title') || el.getAttribute('data-title') || '';
+    if(dir && pages) openImg(dir, pages, title, pdf);
+    else if(pdf) openPdf(pdf, title);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openDeep);
+  else setTimeout(openDeep, 0);
+})();

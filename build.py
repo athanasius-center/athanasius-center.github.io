@@ -65,6 +65,13 @@ def load(name):
         return [i for i in json.load(f).get("items", []) if i and i.get("title")]
 
 PUBS = [p for p in load("publications.json") if p.get("file") or p.get("post")]
+
+def slug_of(p):
+    """رقم الكتاب من اسم ملف الـ PDF: files/pdf/pdf-062.pdf -> 062"""
+    import re as _re
+    base = (p.get("file") or "").split("/")[-1].rsplit(".", 1)[0]
+    m = _re.search(r"(\d+)", base)
+    return m.group(1) if m else "book"
 # إصدارات الشباب: الكتب اللي عليها "stage" بتظهر على رف مجسّم فوق صفحة الإصدارات
 STAGES = {"prep": "إعدادي", "sec": "ثانوي"}
 def is_staged(p):
@@ -145,7 +152,7 @@ def pub_card(p):
     desc = f'<span class="pub-desc">{e(p["desc"])}</span>' if p.get("desc") else ""
     if p.get("file"):
         tag = '<span class="card-tag live">افتح PDF</span>'
-        extra = f' data-pdf="{e(p["file"])}" data-title="{e(p["title"])}"'
+        extra = f' data-pdf="{e(p["file"])}" data-title="{e(p["title"])}" data-slug="{slug_of(p)}"'
         if p.get("imgdir") and p.get("pages"):
             extra += f' data-pdf-img="{e(p["imgdir"])}" data-pages="{p["pages"]}"'
     else:
@@ -358,7 +365,7 @@ def footer():
   </div>
 </div>
 
-<script src="app.js?v=42"></script>
+<script src="app.js?v=44"></script>
 </body>
 </html>
 '''
@@ -643,7 +650,7 @@ def book_card(p):
     meta = " · ".join([x for x in [p.get("author") or "", ar_size(p.get("size")),
                                    ("%s صفحة" % ar(p["pages"])) if p.get("pages") else ""] if x])
     depth = max(6, min(10, round(4 + (p.get("pages") or 0) * 0.12)))
-    return f'''<article class="bk" data-stage="{e(p.get("stage"))}" style="--bd:{depth}px">
+    return f'''<article class="bk" data-stage="{e(p.get("stage"))}" data-slug="{slug_of(p)}" style="--bd:{depth}px">
         <button class="bk-btn" type="button" aria-pressed="false" aria-label="اقلب الكتاب: {e(p["title"])}">
           <span class="bk3d">
             {front}
@@ -729,12 +736,37 @@ write("index.html", build_home())
 write("lectures.html", build_lectures())
 write("audio.html", build_audio())
 write("publications.html", build_publications())
+
+# ---------------------------------------------------------------- صفحة لكل كتاب
+# لينك مستقل لكل إصدار يفتح الكتاب على طول (مهم لما حد يدوسه من واتساب)
+for _p in PUBS:
+    if not _p.get("file"):
+        continue
+    _sl = slug_of(_p)
+    _t = _p["title"]
+    _img = (_p.get("image") or ((_p.get("imgdir") or "").rstrip("/") + "/1.jpg")).lstrip("/")
+    write(f"book-{_sl}.html", f'''<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(_t)} · مركز القديس البابا اثناسيوس الرسولي</title>
+<meta name="description" content="{e(_t)} — إصدار مركز القديس البابا اثناسيوس الرسولي">
+<link rel="canonical" href="{BASE}book-{_sl}.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{e(_t)}">
+<meta property="og:description" content="إصدار مركز القديس البابا اثناسيوس الرسولي">
+<meta property="og:image" content="{BASE}{e(_img)}">
+<meta property="og:url" content="{BASE}book-{_sl}.html">
+<meta name="twitter:card" content="summary_large_image">
+<script>location.replace("publications.html#book-{_sl}");</script>
+<style>html,body{{height:100%;margin:0;background:#fbf6ea;color:#5a1414;font-family:Georgia,"Amiri",serif;display:grid;place-items:center;text-align:center;padding:24px;box-sizing:border-box}}a{{color:#5a1414}}</style>
+</head><body><p><a href="publications.html#book-{_sl}">{e(_t)}</a></p></body></html>
+''')
 write("contact.html", build_contact())
 
 # ---------------------------------------------------------------- sitemap + robots
 import datetime
 today = datetime.date.today().isoformat()
-urls = [("", "1.0"), ("lectures.html", "0.9"), ("publications.html", "0.9"), ("audio.html", "0.8"), ("contact.html", "0.6")]
+urls = [("", "1.0"), ("lectures.html", "0.9"), ("publications.html", "0.9"), ("audio.html", "0.8"), ("contact.html", "0.6")] + [(f"book-{slug_of(p)}.html", "0.7") for p in PUBS if p.get("file")]
 sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
 for path, prio in urls:
     sm.append(f"  <url><loc>{BASE}{path}</loc><lastmod>{today}</lastmod><priority>{prio}</priority></url>")

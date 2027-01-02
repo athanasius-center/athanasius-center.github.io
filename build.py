@@ -133,6 +133,7 @@ def card_bg(sec, key, image=None, pos=None):
 def lecture_card(l):
     s = SERIES[l["series"]]
     sub = s["name"] + (" · المحاضرة " + ar(l["no"]) if l["series"] == "basic" else "")
+    share = share_row(f'https://www.youtube.com/watch?v={l["id"]}', l["title"])
     return f'''<a class="card" href="https://www.youtube.com/watch?v={l["id"]}" data-id="{l["id"]}" data-series="{l["series"]}" aria-label="{e(l["title"])}">
         <span class="thumb">
           <img src="https://i.ytimg.com/vi/{l["id"]}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
@@ -143,6 +144,7 @@ def lecture_card(l):
           <span class="card-series">{e(sub)}</span>
           <span class="card-title">{e(l["title"])}</span>
           <span class="card-meta"><span>{e(l["speaker"])}</span><span class="dot"></span><span>{fmt_dur(l["secs"])}</span></span>
+          {share}
         </span>
       </a>'''
 
@@ -686,6 +688,7 @@ def book_card(p):
           <h3 class="bk-title">{e(p["title"])}</h3>
           <span class="bk-meta">{f"<span>{e(meta)}</span>" if meta else ""}</span>
           {btn}
+          {share_row(f'{BASE}book-{slug_of(p)}.html', p["title"]) if p.get("file") else ""}
         </div>
       </article>'''
 

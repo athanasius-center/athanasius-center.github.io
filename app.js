@@ -700,10 +700,12 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
     var phrase = terms.join(' ');
     load(function(){
       if(!idx) return;
-      var hits = [];
+      var hits = [], per = {};
       for(var i = 0; i < idx.length && hits.length < 40; i++){
+        var k = idx[i].n;
+        if((per[k] || 0) >= 4) continue;
         var sn = hit(idx[i], phrase, terms);
-        if(sn){ idx[i].sn = sn; hits.push(idx[i]); }
+        if(sn){ idx[i].sn = sn; hits.push(idx[i]); per[k] = (per[k] || 0) + 1; }
       }
       render(hits, terms, phrase);
     });

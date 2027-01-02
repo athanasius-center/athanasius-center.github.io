@@ -456,7 +456,7 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
 /* سحب الكتاب بالصباع: بيلف مع صباعك 1:1 في الاتجاهين،
    وأول ما ترفع صباعك بيكمّل لفّته من نفس الزاوية اللي وقف عندها */
 (function(){
-  var DEG = 0.55, SPIN = 48, START = -22;
+  var DEG = 1.2, SPIN = 48, START = -22;   /* 100 بكسل = 120 درجة */
   var bk = document.querySelector('.bk');
   if(!bk) return;
   var d = bk.querySelector('.bk3d'), btn = bk.querySelector('.bk-btn');

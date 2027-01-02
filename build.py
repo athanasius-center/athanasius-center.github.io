@@ -749,8 +749,8 @@ def build_publications():
       <div class="search-wrap">
         <input type="search" id="pubQ" class="pub-search" placeholder="دوّر باسم الكتاب…" aria-label="بحث في الإصدارات" autocomplete="off">
         <span class="search-empty hidden" id="pubEmpty">مفيش إصدار بالاسم ده</span>
-        <div class="book-hits hidden" id="pubHits" aria-live="polite"></div>
       </div>
+      <div class="book-hits hidden" id="pubHits" aria-live="polite"></div>
       <div class="grid pub-grid" id="pubGrid">
       {cards}
       </div>

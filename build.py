@@ -175,13 +175,14 @@ def pub_card(p):
         tag = '<span class="card-tag">على التليجرام</span>'
         extra = ""
     sec = p.get("section")
+    cat = category(p)
     bgcls, bgimg = card_bg(sec, p["title"], p.get("image"), p.get("imgpos"))
     share_url = f'{BASE}book-{slug_of(p)}.html' if p.get("file") else href
     share = share_row(share_url, p["title"])
-    return f'''<a class="card pub in{bgcls}" href="{e(href)}"{extra} data-section="{e(sec or "")}" target="_blank" rel="noopener">
+    return f'''<a class="card pub in{bgcls}" href="{e(href)}"{extra} data-section="{e(sec or "")}" data-cat="{e(cat)}" target="_blank" rel="noopener">
         {bgimg}
         <span class="card-body">
-          <span class="card-series">{e(sec or p.get("category") or "إصدار")}</span>
+          <span class="card-series">{e(cat)}</span>
           <span class="card-title">{e(p["title"])}</span>
           {desc}
           <span class="card-meta">{f"<span>{e(meta)}</span>" if meta else ""}</span>
@@ -203,10 +204,10 @@ def audio_card(a):
         </span>'''
         bgcls, bgimg = card_bg(a.get("section"), a["title"], a.get("image"), a.get("imgpos"))
         share = share_row(f'{BASE}audio.html#a-{audio_slug(a)}', a["title"])
-        return f'''<div class="card audio-card in{bgcls}" data-src="{e(a["file"])}" data-slug="{audio_slug(a)}" data-title="{e(a["title"])}" data-section="{e(a.get("section") or "")}">
+        return f'''<div class="card audio-card in{bgcls}" data-src="{e(a["file"])}" data-slug="{audio_slug(a)}" data-title="{e(a["title"])}" data-section="{e(a.get("section") or "")}" data-cat="{e(category(a))}">
         {bgimg}
         <span class="card-body">
-          <span class="card-series">{e(a.get("section") or a.get("series") or "محاضرة صوتية")}</span>
+          <span class="card-series">{e(category(a))}</span>
           <span class="card-title">{e(a["title"])}</span>
           {desc}
           <span class="card-meta">{f"<span>{e(meta)}</span>" if meta else ""}</span>
@@ -215,10 +216,10 @@ def audio_card(a):
         </span>
       </div>'''
     bgcls, bgimg = card_bg(a.get("section"), a["title"], a.get("image"), a.get("imgpos"))
-    return f'''<a class="card audio-card in{bgcls}" href="{e(href)}" target="_blank" rel="noopener" data-section="{e(a.get("section") or "")}">
+    return f'''<a class="card audio-card in{bgcls}" href="{e(href)}" target="_blank" rel="noopener" data-section="{e(a.get("section") or "")}" data-cat="{e(category(a))}">
         {bgimg}
         <span class="card-body">
-          <span class="card-series">{e(a.get("section") or a.get("series") or "محاضرة صوتية")}</span>
+          <span class="card-series">{e(category(a))}</span>
           <span class="card-title">{e(a["title"])}</span>
           {desc}
           <span class="card-meta">{f"<span>{e(meta)}</span>" if meta else ""}</span>
@@ -229,15 +230,39 @@ def audio_card(a):
 
 SECTIONS = ["العقيدة","البدع والطوائف","الكتاب المقدس","الطقس والأسرار","اللاهوت الروحي","القديسون والعذراء","اللاهوت المقارن"]
 
+# الأقسام اللي في الملفات بتتجمع في تصنيفات أوسع للتصفح
+CAT_ORDER = ["عقيدة","لاهوت مقارن","آبائيات","روحي","الكتاب المقدس","الطقس والأسرار"]
+_CMP = ("طائف","كاثوليك","بروتستانت","مقارن","الاختلاف")
+def category(it):
+    c = (it.get("category") or "").strip()
+    if c:
+        return c
+    s = (it.get("section") or "").strip()
+    t = it.get("title") or ""
+    if s == "اللاهوت المقارن":
+        return "لاهوت مقارن"
+    if s == "البدع والطوائف":
+        return "لاهوت مقارن" if any(k in t for k in _CMP) else "عقيدة"
+    if s in ("اللاهوت الروحي","القديسون والعذراء"):
+        return "روحي"
+    if s == "الكتاب المقدس":
+        return "الكتاب المقدس"
+    if s == "الطقس والأسرار":
+        return "الطقس والأسرار"
+    return "عقيدة"
+
 def section_chips(items, label="تصفية حسب القسم"):
     counts = {}
     for it in items:
-        s = it.get("section")
-        if s: counts[s] = counts.get(s, 0) + 1
+        s = category(it)
+        counts[s] = counts.get(s, 0) + 1
     chips = ['<button class="chip" type="button" data-sec="all" aria-pressed="true">الكل <b>%s</b></button>' % ar(len(items))]
-    for s in SECTIONS:
+    for s in CAT_ORDER:
         if counts.get(s):
             chips.append('<button class="chip" type="button" data-sec="%s" aria-pressed="false">%s <b>%s</b></button>' % (e(s), e(s), ar(counts[s])))
+    for s, n in counts.items():
+        if s not in CAT_ORDER:
+            chips.append('<button class="chip" type="button" data-sec="%s" aria-pressed="false">%s <b>%s</b></button>' % (e(s), e(s), ar(n)))
     return '<div class="chips sec-chips" role="group" aria-label="%s">%s</div>' % (label, ''.join(chips))
 
 # ---------------------------------------------------------------- page shell
@@ -308,7 +333,7 @@ def head(title, desc, canonical, extra_ld=""):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=73">
+<link rel="stylesheet" href="style.css?v=74">
 {jsonld(ORG_LD)}
 {jsonld(WEBSITE_LD)}
 {extra_ld}
@@ -387,7 +412,7 @@ def footer():
   </div>
 </div>
 
-<script src="app.js?v=58"></script>
+<script src="app.js?v=59"></script>
 </body>
 </html>
 '''
@@ -724,6 +749,7 @@ def build_publications():
       <div class="search-wrap">
         <input type="search" id="pubQ" class="pub-search" placeholder="دوّر باسم الكتاب…" aria-label="بحث في الإصدارات" autocomplete="off">
         <span class="search-empty hidden" id="pubEmpty">مفيش إصدار بالاسم ده</span>
+        <div class="book-hits hidden" id="pubHits" aria-live="polite"></div>
       </div>
       <div class="grid pub-grid" id="pubGrid">
       {cards}

@@ -658,3 +658,19 @@ h1,h2,h3{font-family:'Amiri',Georgia,serif;font-weight:700;line-height:1.4;margi
   a,button,summary,label[for],input[type=range],.bk-btn,.pp,.prate,.chip,.share-btn,.pub-search{cursor:pointer}
   textarea{cursor:text}
 }
+
+/* نتايج البحث جوه نص الكتب */
+.book-hits{margin:14px 0 4px;display:flex;flex-direction:column;gap:8px}
+.bh-head{font-size:13px;opacity:.75;margin:2px 2px 4px}
+.bh{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 12px;border-radius:12px;
+  background:rgba(0,0,0,.045);text-decoration:none;color:inherit;border:1px solid rgba(0,0,0,.06)}
+.bh:hover{background:rgba(0,0,0,.075)}
+.bh-t{font-weight:600;font-size:14px}
+.bh-p{font-size:12px;opacity:.7;white-space:nowrap}
+.bh-x{grid-column:1/-1;font-size:13px;line-height:1.7;opacity:.85}
+.bh-x mark{background:rgba(214,178,90,.45);color:inherit;border-radius:3px;padding:0 2px}
+@media (prefers-color-scheme:dark){
+  .bh{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.08)}
+  .bh:hover{background:rgba(255,255,255,.09)}
+  .bh-x mark{background:rgba(214,178,90,.35)}
+}

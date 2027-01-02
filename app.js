@@ -495,12 +495,10 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
     paint(angle);
   });
 
-  function release(){
-    if(!drag) return;
-    drag = false;
-    if(reduced){ paint(angle); return; }
-    /* نكمل من نفس الزاوية: نأخر الأنيميشن بمقدار اللي فات من اللفة */
-    var delta = ((angle - START) % 360 + 360) % 360;
+  /* نكمّل اللف من أي زاوية: نأخر الأنيميشن بمقدار اللي فات من اللفة */
+  function resumeFrom(a){
+    if(reduced){ paint(a); return; }
+    var delta = ((a - START) % 360 + 360) % 360;
     d.style.animation = 'none';
     d.style.animationDelay = '';
     void d.offsetWidth;
@@ -508,6 +506,26 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
     d.style.animationDelay = '-' + (delta / 360 * SPIN).toFixed(3) + 's';
     d.style.transform = '';
   }
+  function release(){
+    if(!drag) return;
+    drag = false;
+    resumeFrom(angle);
+  }
+  /* لمسة عابرة بتفتح ضهر الكتاب، وبعد 7 ثواني بيرجع يلف لوحده */
+  var resumeT = 0;
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('.bk-btn');
+    if(!b) return;
+    var art = b.closest('.bk');
+    if(!art) return;
+    clearTimeout(resumeT);
+    if(moved > 8 || !art.classList.contains('turned')) return;
+    resumeT = setTimeout(function(){
+      art.classList.remove('turned');
+      b.setAttribute('aria-pressed','false');
+      resumeFrom(158);
+    }, 7000);
+  });
   btn.addEventListener('pointerup', release);
   btn.addEventListener('pointercancel', release);
   btn.addEventListener('pointerleave', function(e){ if(drag && !e.buttons) release(); });

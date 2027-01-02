@@ -735,3 +735,16 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openAudio);
   else setTimeout(openAudio, 0);
 })();
+
+/* ابدأ الكتاب من الأول: بيمسح الصفحة المحفوظة بس، مش التحميل */
+(function(){
+  var b = document.querySelector('[data-pdf-reset]');
+  if(!b) return;
+  b.addEventListener('click', function(){
+    try{ localStorage.removeItem('pdf:' + (imgMode ? imgDir : pdfKey)); }catch(e){}
+    pdfPage = 1;
+    if(imgMode) showImg();
+    else if(pdfDoc) pdfRender();
+    b.blur();
+  });
+})();

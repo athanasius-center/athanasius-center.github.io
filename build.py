@@ -308,7 +308,7 @@ def head(title, desc, canonical, extra_ld=""):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=60">
+<link rel="stylesheet" href="style.css?v=61">
 {jsonld(ORG_LD)}
 {jsonld(WEBSITE_LD)}
 {extra_ld}
@@ -369,6 +369,7 @@ def footer():
       <button type="button" data-pdf-zoom-in aria-label="تكبير">+</button>
       <a id="pdfDl" href="#" download aria-label="تنزيل الملف">تنزيل</a>
       <button type="button" id="pdfOffline" aria-label="نزّل الكتاب للقراءة من غير نت">نزّل للقراءة</button>
+      <button type="button" data-pdf-reset aria-label="ابدأ الكتاب من الأول">من الأول</button>
       <span class="pdf-offline-note" id="pdfOfflineNote" aria-live="polite"></span>
       <button type="button" id="pdfClose" aria-label="إغلاق">✕</button>
     </div>
@@ -388,7 +389,7 @@ def footer():
   </div>
 </div>
 
-<script src="app.js?v=47"></script>
+<script src="app.js?v=48"></script>
 </body>
 </html>
 '''

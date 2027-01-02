@@ -625,9 +625,14 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
   try{ view = localStorage.getItem('pdfMode') || 'single'; }catch(e){}
   var box = null, io = null;
 
+  var ICON_SINGLE = '<svg viewBox="0 0 24 24" aria-hidden="true" width="17" height="17"><path fill="currentColor" d="M4 4h16v6H4zm0 8h16v2H4zm0 4h16v4H4z"/></svg>';
+  var ICON_SCROLL = '<svg viewBox="0 0 24 24" aria-hidden="true" width="17" height="17"><path fill="currentColor" d="M4 3h16v3H4zm0 5h16v2H4zm0 4h16v2H4zm0 4h16v2H4zm0 3h16v3H4z"/></svg>';
   function label(){
-    modeBtn.textContent = (view === 'scroll') ? 'تمرير مستمر' : 'صفحة واحدة';
-    modeBtn.setAttribute('aria-pressed', String(view === 'scroll'));
+    var scroll = (view === 'scroll');
+    modeBtn.innerHTML = scroll ? ICON_SCROLL : ICON_SINGLE;
+    modeBtn.setAttribute('aria-pressed', String(scroll));
+    modeBtn.setAttribute('aria-label', scroll ? 'التمرير المستمر شغال — اضغط لصفحة واحدة' : 'صفحة واحدة — اضغط للتمرير المستمر');
+    modeBtn.title = scroll ? 'تمرير مستمر' : 'صفحة واحدة';
   }
 
   function build(){

@@ -647,3 +647,6 @@ h1,h2,h3{font-family:'Amiri',Georgia,serif;font-weight:700;line-height:1.4;margi
 .pdf-tools [data-pdf-mode]{font:inherit;font-size:11.5px;padding:0;cursor:pointer;
   color:rgba(246,230,198,.9);background:transparent;border:1px solid rgba(232,199,146,.4)}
 .pdf-tools [data-pdf-mode][aria-pressed="true"]{background:rgba(232,199,146,.22);color:#fff;border-color:rgba(232,199,146,.8)}
+
+.pdf-tools button svg,.pdf-tools a svg{display:block;pointer-events:none}
+.pdf-tools button{white-space:nowrap;overflow:hidden}

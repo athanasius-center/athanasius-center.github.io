@@ -453,19 +453,19 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
   });
 });
 
-/* سحب الكتاب بالصباع: بيلف مع صباعك 1:1 في الاتجاهين،
-   وأول ما ترفع صباعك بيكمّل لفّته من نفس الزاوية اللي وقف عندها */
+/* سحب الكتاب بالصباع: الكارت اللي حوالين الكتاب كله مساحة سحب،
+   وبنمسك الصباع (pointer capture) فالسحب مايتقطعش لو خرج بره الكارت */
 (function(){
   var DEG = 1.2, SPIN = 48, START = -22;   /* 100 بكسل = 120 درجة */
-  var bk = document.querySelector('.bk');
-  if(!bk) return;
-  var d = bk.querySelector('.bk3d'), btn = bk.querySelector('.bk-btn');
-  if(!d || !btn) return;
+  var first = document.querySelector('.bk');
+  if(!first) return;
+  var zone = first.closest('.shelf-band') || first.closest('.shelf-books') || first;
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var drag = false, sx = 0, base = 0, angle = START, moved = 0;
+  var drag = false, sx = 0, base = 0, angle = START, moved = 0, suppress = false;
+  var d = null, cap = null, resumeT = 0;
 
-  function angleNow(){
-    var t = getComputedStyle(d).transform, v;
+  function ang(el){
+    var t = getComputedStyle(el).transform, v;
     if(t && t.indexOf('matrix3d') === 0){
       v = t.slice(9, -1).split(',').map(Number);
       return Math.atan2(-v[2], v[0]) * 180 / Math.PI;
@@ -476,28 +476,12 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
     }
     return START;
   }
-  function paint(a){ d.style.transform = 'rotateX(4deg) rotateY(' + a.toFixed(2) + 'deg)'; }
-
-  btn.addEventListener('pointerdown', function(e){
-    if(e.button && e.button !== 0) return;
-    drag = true; moved = 0; sx = e.clientX;
-    angle = base = angleNow();
-    d.style.animation = 'none';
-    paint(angle);
-    try{ btn.setPointerCapture(e.pointerId); }catch(_){}
-  });
-
-  btn.addEventListener('pointermove', function(e){
-    if(!drag) return;
-    var dx = e.clientX - sx;
-    if(Math.abs(dx) > moved) moved = Math.abs(dx);
-    angle = base + dx * DEG;
-    paint(angle);
-  });
+  function paint(){ d.style.transform = 'rotateX(4deg) rotateY(' + angle.toFixed(2) + 'deg)'; }
 
   /* نكمّل اللف من أي زاوية: نأخر الأنيميشن بمقدار اللي فات من اللفة */
   function resumeFrom(a){
-    if(reduced){ paint(a); return; }
+    if(!d) return;
+    if(reduced){ angle = a; paint(); return; }
     var delta = ((a - START) % 360 + 360) % 360;
     d.style.animation = 'none';
     d.style.animationDelay = '';
@@ -506,16 +490,57 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
     d.style.animationDelay = '-' + (delta / 360 * SPIN).toFixed(3) + 's';
     d.style.transform = '';
   }
-  var suppress = false;
-  function release(){
+
+  function bookAt(e){
+    var b = e.target.closest && e.target.closest('.bk');
+    if(b) return b;
+    var best = null, bd = 1e9;
+    [].forEach.call(zone.querySelectorAll('.bk'), function(c){
+      var r = c.getBoundingClientRect();
+      var dd = Math.abs(e.clientX - (r.left + r.width / 2));
+      if(dd < bd){ bd = dd; best = c; }
+    });
+    return best;
+  }
+
+  zone.addEventListener('pointerdown', function(e){
+    if(e.button && e.button !== 0) return;
+    if(e.target.closest && e.target.closest('.bk-open, a, .chip, input, select')) return;
+    var b = bookAt(e);
+    if(!b) return;
+    var el = b.querySelector('.bk3d');
+    if(!el) return;
+    d = el; drag = true; moved = 0; sx = e.clientX;
+    angle = base = ang(d);
+    d.style.animation = 'none';
+    paint();
+    cap = (e.target && e.target.setPointerCapture) ? e.target : zone;
+    try{ cap.setPointerCapture(e.pointerId); }catch(_){}
+  });
+
+  zone.addEventListener('pointermove', function(e){
+    if(!drag) return;
+    var dx = e.clientX - sx;
+    if(Math.abs(dx) > moved) moved = Math.abs(dx);
+    angle = base + dx * DEG;
+    paint();
+  });
+
+  function release(e){
     if(!drag) return;
     drag = false;
     suppress = moved > 8;   /* سحبة مش لمسة: منع الفتح بعدها */
     moved = 0;
     resumeFrom(angle);
+    if(cap && e && e.pointerId != null){
+      try{ cap.releasePointerCapture(e.pointerId); }catch(_){}
+    }
+    cap = null;
   }
+  zone.addEventListener('pointerup', release);
+  zone.addEventListener('pointercancel', release);
+
   /* لمسة عابرة بتفتح ضهر الكتاب، وبعد 7 ثواني بيرجع يلف لوحده */
-  var resumeT = 0;
   document.addEventListener('click', function(e){
     var b = e.target.closest && e.target.closest('.bk-btn');
     if(!b) return;
@@ -523,17 +548,16 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
     if(!art) return;
     clearTimeout(resumeT);
     if(!art.classList.contains('turned')) return;
+    var target = art.querySelector('.bk3d');
     resumeT = setTimeout(function(){
       art.classList.remove('turned');
       b.setAttribute('aria-pressed','false');
-      resumeFrom(158);
+      if(target){ d = target; resumeFrom(158); }
     }, 7000);
   });
-  btn.addEventListener('pointerup', release);
-  btn.addEventListener('pointercancel', release);
-  btn.addEventListener('pointerleave', function(e){ if(drag && !e.buttons) release(); });
-  /* لمسة عابرة أو سحبة صغيرة ما تسيبش الكتاب واقف ولا تفتحه */
-  btn.addEventListener('click', function(e){
+
+  /* الكليك اللي بييجي بعد سحبة بيتجاهل */
+  zone.addEventListener('click', function(e){
     if(suppress){ suppress = false; e.preventDefault(); e.stopPropagation(); }
   }, true);
 })();

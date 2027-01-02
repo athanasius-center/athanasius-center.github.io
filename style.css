@@ -471,7 +471,7 @@ h1,h2,h3{font-family:'Amiri',Georgia,serif;font-weight:700;line-height:1.4;margi
 }
 
 /* ---------------- رف الكتب المجسّم (إصدارات إعدادي وثانوي) ---------------- */
-.shelf-band{
+.shelf-band{touch-action:pan-y;-webkit-user-select:none;user-select:none;
   position:relative;margin:6px 0 34px;padding:26px 20px 6px;border-radius:4px;
   background:
     radial-gradient(120% 90% at 50% -30%,rgba(232,199,146,.20),rgba(232,199,146,0) 62%),

@@ -502,9 +502,10 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
     /* نكمل من نفس الزاوية: نأخر الأنيميشن بمقدار اللي فات من اللفة */
     var delta = ((angle - START) % 360 + 360) % 360;
     d.style.animation = 'none';
+    d.style.animationDelay = '';
     void d.offsetWidth;
-    d.style.animationDelay = '-' + (delta / 360 * SPIN).toFixed(3) + 's';
     d.style.animation = '';
+    d.style.animationDelay = '-' + (delta / 360 * SPIN).toFixed(3) + 's';
     d.style.transform = '';
   }
   btn.addEventListener('pointerup', release);

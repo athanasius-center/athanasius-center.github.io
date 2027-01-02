@@ -5,7 +5,7 @@
 """
 import json, os, html, re, subprocess
 
-BASE = "https://minawagdy2.github.io/athanasius-center/"
+BASE = "https://athanasius-center.github.io/"
 HERE = os.path.dirname(os.path.abspath(__file__))
 NAME_AR = "مركز القديس البابا اثناسيوس الرسولي"
 NAME_FULL = "مركز القديس البابا اثناسيوس الرسولي للتعليم المسيحي بالإسكندرية"
@@ -280,7 +280,7 @@ def head(title, desc, canonical, extra_ld=""):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=44">
+<link rel="stylesheet" href="style.css?v=50">
 {jsonld(ORG_LD)}
 {jsonld(WEBSITE_LD)}
 {extra_ld}

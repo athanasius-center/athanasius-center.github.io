@@ -569,3 +569,83 @@ h1,h2,h3{font-family:'Amiri',Georgia,serif;font-weight:700;line-height:1.4;margi
 @media (prefers-reduced-motion:reduce){
   .bk3d,.bk:hover .bk3d,.bk.turned .bk3d{transition:none;transform:rotateX(6deg) rotateY(-19deg)}
 }
+
+/* ---- حواف الكتاب: كعب من ناحية وبلوك ورق من الناحية التانية ---- */
+.bk-spine{
+  background:linear-gradient(90deg,#2f080d 0%,#5d151d 18%,#8b2a31 48%,#5d151d 76%,#2a070b 100%);
+  box-shadow:inset 0 0 0 1px rgba(232,199,146,.35),inset 0 10px 14px -10px rgba(0,0,0,.75),inset 0 -10px 14px -10px rgba(0,0,0,.75);
+}
+.bk-spine::after{
+  content:"";position:absolute;inset:6px 0;pointer-events:none;
+  background:repeating-linear-gradient(180deg,transparent 0 22px,rgba(232,199,146,.22) 22px 23px);
+}
+.bk-pages{
+  background:repeating-linear-gradient(180deg,#fdfaf1 0 2px,#e7dcc4 2px 3px),#f7f1e2;
+  box-shadow:inset 0 0 0 1px rgba(122,100,66,.4),inset 0 0 10px rgba(122,100,66,.25);
+}
+.bk-pages::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(0,0,0,.22),transparent 30%,transparent 70%,rgba(0,0,0,.18));
+}
+.bk-top{
+  background:repeating-linear-gradient(90deg,#fdfaf1 0 2px,#e7dcc4 2px 3px);
+  box-shadow:inset 0 0 0 1px rgba(122,100,66,.35);
+}
+/* مع إلغاء الحركة: مفيش انتقال، بس التقليب نفسه لازم يشتغل فورًا */
+@media (prefers-reduced-motion: reduce){
+  .bk3d,.bk:hover .bk3d,.bk.turned .bk3d{transition:none}
+  .bk:hover .bk3d,.bk.turned .bk3d{transform:rotateX(3deg) rotateY(161deg)}
+}
+
+/* ---- الرف: خط واحد نضيف، ومفيش حاجة بتاكل اللمسة ---- */
+.shelf-rail{
+  top:240px;left:50%;right:auto;transform:translateX(-50%);
+  width:min(560px,calc(100% - 40px));height:3px;border-radius:2px;
+  background:linear-gradient(90deg,rgba(90,22,29,0),#5a161d 12%,#8a6a1f 50%,#5a161d 88%,rgba(90,22,29,0));
+  box-shadow:0 7px 16px -6px rgba(58,13,20,.45),0 1px 0 rgba(232,199,146,.35);
+  pointer-events:none;z-index:1;
+}
+.bk::after{
+  pointer-events:none;top:236px;width:150px;height:14px;
+  background:radial-gradient(50% 50% at 50% 50%,rgba(58,13,20,.38),rgba(58,13,20,0) 72%);
+}
+.bk{position:relative;z-index:2}
+.bk-btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent;z-index:3}
+@media (max-width:520px){
+  .shelf-rail{top:208px;width:min(320px,calc(100% - 24px))}
+  .bk::after{top:204px;width:132px;height:12px}
+}
+
+/* وقفة الكتاب: ميل بسيط لتحت عشان بلوك الورق يبان من فوق، والكعب على اليمين */
+.bk3d{transform:rotateX(9deg) rotateY(-24deg)}
+@media (max-width:520px){
+  .bk-spine,.bk-pages{height:214px}
+}
+
+/* ---- مفاصل نضيفة: مفيش خطوط فاتحة بين الوش والكعب والورق ---- */
+.bk-front{box-shadow:inset -18px 0 22px -16px rgba(0,0,0,.55)}
+.bk-spine{box-shadow:inset 0 10px 14px -10px rgba(0,0,0,.6),inset 0 -10px 14px -10px rgba(0,0,0,.6)}
+.bk-pages{box-shadow:none;background:repeating-linear-gradient(180deg,#f6efdd 0 2px,#e3d8bf 2px 3px)}
+.bk-top{box-shadow:none;background:repeating-linear-gradient(90deg,#f6efdd 0 2px,#e3d8bf 2px 3px)}
+.bk-back{box-shadow:none}
+
+/* ---- الكتاب بيلف لوحده: لفة هادية ووقفة تانية ---- */
+@keyframes bkIdle{
+  0%,38%{transform:rotateX(9deg) rotateY(-24deg)}
+  56%,66%{transform:rotateX(5deg) rotateY(156deg)}
+  84%,100%{transform:rotateX(9deg) rotateY(-24deg)}
+}
+.bk3d{animation:bkIdle 22s ease-in-out infinite}
+.bk:hover .bk3d,.bk:focus-within .bk3d,.bk.turned .bk3d{animation:none}
+@media (prefers-reduced-motion: reduce){
+  .bk3d,.bk:hover .bk3d,.bk.turned .bk3d{animation:none}
+}
+
+/* أي فتلة بين الأوجه تبان من لون الكتاب مش فراغ فاتح، وميل أقل عشان سلوڤ الوش العلوي يختفي */
+.bk3d{background:#2f080d;border-radius:2px}
+.bk3d{transform:rotateX(4deg) rotateY(-24deg)}
+@keyframes bkIdle{
+  0%,38%{transform:rotateX(4deg) rotateY(-24deg)}
+  56%,66%{transform:rotateX(3deg) rotateY(156deg)}
+  84%,100%{transform:rotateX(4deg) rotateY(-24deg)}
+}

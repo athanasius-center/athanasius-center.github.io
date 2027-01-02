@@ -65,7 +65,7 @@ def load(name):
         return [i for i in json.load(f).get("items", []) if i and i.get("title")]
 
 PUBS = [p for p in load("publications.json") if p.get("file") or p.get("post")]
-# الإصدارات المدرسية: الكتب اللي عليها "stage" بتظهر على رف مجسّم فوق صفحة الإصدارات
+# إصدارات الشباب: الكتب اللي عليها "stage" بتظهر على رف مجسّم فوق صفحة الإصدارات
 STAGES = {"prep": "إعدادي", "sec": "ثانوي"}
 def is_staged(p):
     return (p.get("stage") or "").strip() in STAGES
@@ -280,7 +280,7 @@ def head(title, desc, canonical, extra_ld=""):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=50">
+<link rel="stylesheet" href="style.css?v=54">
 {jsonld(ORG_LD)}
 {jsonld(WEBSITE_LD)}
 {extra_ld}
@@ -589,8 +589,9 @@ def _pdf_face(p, which):
     return name
 
 def _book_faces(p):
-    """(وش، ظهر) الكتاب. لو الصورة المرفوعة سبريد (عرضها ضعف طولها تقريبًا)
-    بتتقسم نصين: الشمال وش الغلاف واليمين ظهره. الصورة العادية تبقى الوش بس."""
+    """(وش، ظهر، كعب) الكتاب من صورة واحدة.
+    لو الصورة سبريد (أعرض من طولها) بتتقسم نصين: شمال وش، يمين ظهر،
+    والكعب بيتاخد من الشريط اللي في النص نفسه — من رسوماته مش مرسوم عندنا."""
     img = _img_ok(p.get("image"))
     if img:
         src = os.path.join(HERE, "assets", "cards", "v2", img)
@@ -600,20 +601,23 @@ def _book_faces(p):
             w, h = im.size
             if w >= h * 1.2:
                 stem = os.path.splitext(img)[0]
-                f = os.path.join(HERE, "assets", "cards", "v2", stem + "-front.jpg")
-                bk = os.path.join(HERE, "assets", "cards", "v2", stem + "-back.jpg")
-                if not (os.path.exists(f) and os.path.exists(bk)):
-                    im.crop((0, 0, w // 2, h)).save(f, "JPEG", quality=90, optimize=True)
-                    im.crop((w // 2, 0, w, h)).save(bk, "JPEG", quality=90, optimize=True)
-                return stem + "-front.jpg", stem + "-back.jpg"
+                base = os.path.join(HERE, "assets", "cards", "v2", stem)
+                f, bk, sp = base + "-front.jpg", base + "-back.jpg", base + "-spine.jpg"
+                if not (os.path.exists(f) and os.path.exists(bk) and os.path.exists(sp)):
+                    mid = w // 2
+                    band = max(24, int(w * 0.02))
+                    im.crop((0, 0, mid, h)).save(f, "JPEG", quality=90, optimize=True)
+                    im.crop((mid, 0, w, h)).save(bk, "JPEG", quality=90, optimize=True)
+                    im.crop((mid - band, 0, mid + band, h)).save(sp, "JPEG", quality=90, optimize=True)
+                return stem + "-front.jpg", stem + "-back.jpg", stem + "-spine.jpg"
         except Exception:
             pass
-        return img, _pdf_face(p, "back")
-    return _pdf_face(p, "front"), _pdf_face(p, "back")
+        return img, _pdf_face(p, "back"), ""
+    return _pdf_face(p, "front"), _pdf_face(p, "back"), ""
 
 def book_card(p):
     """كتاب مجسّم ثلاثي الأبعاد: الغلاف اللي يرفعه هو الوجه الأمامي."""
-    cover, backc = _book_faces(p)
+    cover, backc, spinec = _book_faces(p)
     stage = STAGES[(p.get("stage") or "").strip()]
     if cover:
         front = f'<span class="bk-face bk-front" style="background-image:url(assets/cards/v2/{cover})"></span>'
@@ -624,6 +628,10 @@ def book_card(p):
         back = f'<span class="bk-face bk-back" style="background-image:url(assets/cards/v2/{backc})"></span>'
     else:
         back = '<span class="bk-face bk-back"></span>'
+    if spinec:
+        spine_style = f' style="background-image:url(assets/cards/v2/{spinec})"'
+    else:
+        spine_style = ""
     if p.get("file"):
         extra = f' data-pdf="{e(p["file"])}"'
         if p.get("imgdir") and p.get("pages"):
@@ -634,13 +642,13 @@ def book_card(p):
         btn = f'<a class="btn ghost bk-open" href="{e(p.get("post") or "#")}" target="_blank" rel="noopener">على التليجرام</a>'
     meta = " · ".join([x for x in [p.get("author") or "", ar_size(p.get("size")),
                                    ("%s صفحة" % ar(p["pages"])) if p.get("pages") else ""] if x])
-    depth = max(9, min(34, round(8 + (p.get("pages") or 0) * 0.35)))
+    depth = max(6, min(10, round(4 + (p.get("pages") or 0) * 0.12)))
     return f'''<article class="bk" data-stage="{e(p.get("stage"))}" style="--bd:{depth}px">
         <button class="bk-btn" type="button" aria-pressed="false" aria-label="اقلب الكتاب: {e(p["title"])}">
           <span class="bk3d">
             {front}
             {back}
-            <span class="bk-face bk-spine"></span>
+            <span class="bk-face bk-spine"{spine_style}></span>
             <span class="bk-face bk-pages"></span>
             <span class="bk-face bk-top"></span>
           </span>
@@ -660,8 +668,8 @@ def shelf_band():
     n = len(FEATURED)
     return f'''<div class="shelf-band reveal" id="shelf">
         <div class="shelf-head">
-          <h2>رف الكتب المدرسية</h2>
-          <p>إصدارات إعدادي وثانوي، على رفّها الخاص. دوس على أي كتاب يلفّ، وتقدر تفتحه من الزرار اللي تحته.</p>
+          <h2>إصدارات الشباب</h2>
+          <p>إصدارات إعدادي وثانوي، على رفّها الخاص.</p>
         </div>
         <div class="shelf">
           <div class="shelf-books">

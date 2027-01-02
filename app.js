@@ -636,9 +636,10 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
     if(!('caches' in window)){ btn.hidden = true; return; }
     btn.hidden = false;
     say('');
+    btn.textContent = 'حفظ للقراءة من غير نت';
     if(dir && pages) cachedCount().then(function(n){
-      if(n >= pages) say('متاح من غير نت ✓');
-      else if(n > 0) say('اتحفظ ' + arN(n) + ' من ' + arN(pages) + ' صفحة');
+      if(n >= pages){ btn.textContent = 'محفوظ ✓'; say(''); }
+      else if(n > 0){ say('اتحفظ ' + arN(n) + ' من ' + arN(pages) + ' صفحة'); }
     });
   };
 
@@ -678,7 +679,8 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
         try{ var rp = await fetch(pdf, {cache: 'reload'}); if(rp && rp.ok) await c.put(pdf, rp.clone()); }catch(e){}
       }
       if(navigator.storage && navigator.storage.persist){ try{ await navigator.storage.persist(); }catch(e){} }
-      say(miss ? ('اتحفظ ' + arN(pages - miss) + ' من ' + arN(pages) + ' صفحة') : 'متاح من غير نت ✓');
+      if(miss){ say('اتحفظ ' + arN(pages - miss) + ' من ' + arN(pages) + ' صفحة'); }
+      else { say(''); btn.textContent = 'محفوظ ✓'; }
     }catch(e){
       say('ماعرفتش أحفظ الكتاب');
     }

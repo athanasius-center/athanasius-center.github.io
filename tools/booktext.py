@@ -43,9 +43,10 @@ def main():
             continue
         doc = pymupdf.open(path)
         maps, trust = fontmaps(doc), trust_maps(doc, fontmaps(doc))
-        pages = []
+        pages, from_ocr = [], []
         for i in range(len(doc)):
             t = shape(page_text(doc[i], maps, trust))
+            ocr = False
             if len(t) < 30:
                 f2 = os.path.join(OCR, num, "%03d.txt" % (i + 1))
                 if os.path.exists(f2):
@@ -54,8 +55,39 @@ def main():
                     os.makedirs(os.path.dirname(f2), exist_ok=True)
                     t = shape(ocr_page(path, i))
                     open(f2, "w").write(t)
+                ocr = True
             pages.append(t)
-        out[num] = {"t": it["title"], "p": pages}
+            from_ocr.append(ocr)
+        out[num] = {"t": it["title"], "p": pages, "_ocr": from_ocr}
+    # صفحات الكتب المصوّرة اللي الـOCR طلّع منها كلام مش مفهوم بتتشال من البحث،
+    # لأن بعض الكتب صور لملاحظات مكتوبة بإيد، والـOCR بيطلّع منها حروف مبعترة.
+    import collections
+    def nz(t):
+        t = re.sub(r"[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]", "", t)
+        t = re.sub(r"[\u0623\u0625\u0622\u0671]", "\u0627", t)
+        t = re.sub(r"[\u0649\u064A]", "\u064A", t).replace("\u0629", "\u0647")
+        t = re.sub(r"[^\u0621-\u064A\s]", " ", t)
+        return re.sub(r"\s+", " ", t).strip()
+    vocab = collections.Counter()
+    for num, b in out.items():
+        for i, p in enumerate(b["p"]):
+            if b["_ocr"][i]:
+                continue
+            for w in nz(p).split():
+                if len(w) >= 3:
+                    vocab[w] += 1
+    for num, b in out.items():
+        for i, p in enumerate(b["p"]):
+            if not b["_ocr"][i] or not p:
+                continue
+            ws = [w for w in nz(p).split() if len(w) >= 3]
+            if not ws:
+                b["p"][i] = ""
+                continue
+            hit = sum(1 for w in ws if w in vocab)
+            if hit / len(ws) < 0.35:
+                b["p"][i] = ""
+        del b["_ocr"]
     s = json.dumps({"v": 1, "books": out}, ensure_ascii=False, separators=(",", ":"))
     open(os.path.join(HERE, "booktext.json"), "w").write(s)
     print("books", len(out), "bytes", len(s.encode()))

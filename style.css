@@ -651,3 +651,10 @@ h1,h2,h3{font-family:'Amiri',Georgia,serif;font-weight:700;line-height:1.4;margi
 
 .pdf-tools button svg,.pdf-tools a svg{display:block;pointer-events:none}
 .pdf-tools button{white-space:nowrap;overflow:hidden}
+
+/* مؤشر الماوس بتاع المركز — ديسكتوب بس، وعلى الصفحة؛ اللينكات والأزرار بيفضلوا hand */
+@media (hover:hover) and (pointer:fine){
+  html,body{cursor:url("cursor.png") 5 1, auto}
+  a,button,summary,label[for],input[type=range],.bk-btn,.pp,.prate,.chip,.share-btn,.pub-search{cursor:pointer}
+  textarea{cursor:text}
+}

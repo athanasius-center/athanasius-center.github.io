@@ -640,6 +640,8 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
     if(box.dataset.dir === imgDir && box.childElementCount === imgCount) return;
     box.innerHTML = '';
     box.dataset.dir = imgDir;
+    delete box.dataset.ratioSet;
+    box.style.removeProperty('--page-ratio');
     for(var i = 1; i <= imgCount; i++){
       var im = document.createElement('img');
       im.className = 'pdf-scroll-img';
@@ -651,6 +653,12 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
         if(this.dataset.try2) return;
         this.dataset.try2 = '1';
         this.src = this.dataset.alt;
+      };
+      im.onload = function(){
+        /* نسبة الصفحات بتتأخد من الكتاب نفسه، فمفيش صفحة بتتمد */
+        if(box.dataset.ratioSet || !this.naturalWidth || !this.naturalHeight) return;
+        box.dataset.ratioSet = '1';
+        box.style.setProperty('--page-ratio', this.naturalWidth + ' / ' + this.naturalHeight);
       };
       box.appendChild(im);
     }
@@ -691,6 +699,7 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
     if(!imgMode){ modeBtn.hidden = true; return; }
     modeBtn.hidden = false;
     label();
+    if(imgCount) cnt.textContent = ar(pdfPage) + ' / ' + ar(imgCount);
     var im = document.getElementById('pdfImg');
     if(view === 'scroll'){
       build(); lazy();

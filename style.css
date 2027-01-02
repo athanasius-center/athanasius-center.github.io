@@ -642,8 +642,8 @@ h1,h2,h3{font-family:'Amiri',Georgia,serif;font-weight:700;line-height:1.4;margi
 
 /* وضع التمرير المستمر */
 #pdfScroll{display:none;width:100%;max-width:860px;margin:0 auto}
-.pdf-scroll-img{display:block;width:100%;height:auto;aspect-ratio:825/1192;background:#fff;margin:0 auto 10px;
-  border-radius:2px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.pdf-scroll-img{display:block;width:100%;height:auto;aspect-ratio:var(--page-ratio,825/1192);object-fit:contain;
+  background:#fff;margin:0 auto 10px;border-radius:2px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .pdf-stage{scroll-behavior:auto}
 .pdf-tools [data-pdf-mode]{font:inherit;font-size:11.5px;padding:0;cursor:pointer;
   color:rgba(246,230,198,.9);background:transparent;border:1px solid rgba(232,199,146,.4)}

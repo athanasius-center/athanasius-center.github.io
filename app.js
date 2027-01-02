@@ -506,9 +506,12 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
     d.style.animationDelay = '-' + (delta / 360 * SPIN).toFixed(3) + 's';
     d.style.transform = '';
   }
+  var suppress = false;
   function release(){
     if(!drag) return;
     drag = false;
+    suppress = moved > 8;   /* سحبة مش لمسة: منع الفتح بعدها */
+    moved = 0;
     resumeFrom(angle);
   }
   /* لمسة عابرة بتفتح ضهر الكتاب، وبعد 7 ثواني بيرجع يلف لوحده */
@@ -519,7 +522,7 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
     var art = b.closest('.bk');
     if(!art) return;
     clearTimeout(resumeT);
-    if(moved > 8 || !art.classList.contains('turned')) return;
+    if(!art.classList.contains('turned')) return;
     resumeT = setTimeout(function(){
       art.classList.remove('turned');
       b.setAttribute('aria-pressed','false');
@@ -531,6 +534,6 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
   btn.addEventListener('pointerleave', function(e){ if(drag && !e.buttons) release(); });
   /* لمسة عابرة أو سحبة صغيرة ما تسيبش الكتاب واقف ولا تفتحه */
   btn.addEventListener('click', function(e){
-    if(moved > 8){ e.preventDefault(); e.stopPropagation(); }
+    if(suppress){ suppress = false; e.preventDefault(); e.stopPropagation(); }
   }, true);
 })();

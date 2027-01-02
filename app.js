@@ -359,6 +359,13 @@ function showImg(){
   img.style.display = 'block';
   img.style.width = (imgZoom * 100) + '%';
   img.style.maxWidth = 'none';
+  // بعض الكتب صفحاتها متسمّاة p-01.jpg وبعضها 1.jpg، فبنجرّب الاتنين
+  img.onerror = function(){
+    if (img.dataset.try === '2') return;
+    img.dataset.try = '2';
+    img.src = imgDir + 'p-' + (pdfPage < 10 ? '0' : '') + pdfPage + '.jpg';
+  };
+  img.dataset.try = '1';
   img.src = imgDir + pdfPage + '.jpg';
   cnt.textContent = ar(pdfPage) + ' / ' + ar(imgCount);
   pdfStore(imgDir, pdfPage);

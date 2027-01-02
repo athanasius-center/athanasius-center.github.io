@@ -641,3 +641,12 @@ h1,h2,h3{font-family:'Amiri',Georgia,serif;font-weight:700;line-height:1.4;margi
 /* أزرار المشاركة على كارت الرف في سطر واحد */
 .bk .share-row{flex-wrap:nowrap;gap:4px;margin-top:8px;justify-content:center}
 .bk .share-btn{font-size:10.5px;padding:4px 6px}
+
+/* وضع التمرير المستمر */
+#pdfScroll{display:none;width:100%;max-width:860px;margin:0 auto}
+.pdf-scroll-img{display:block;width:100%;height:auto;aspect-ratio:825/1192;background:#fff;margin:0 auto 10px;
+  border-radius:2px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.pdf-stage{scroll-behavior:auto}
+.pdf-tools [data-pdf-mode]{font:inherit;font-size:11.5px;padding:5px 10px;border-radius:999px;cursor:pointer;
+  color:rgba(246,230,198,.9);background:transparent;border:1px solid rgba(232,199,146,.4);white-space:nowrap}
+.pdf-tools [data-pdf-mode][aria-pressed="true"]{background:rgba(232,199,146,.22);color:#fff;border-color:rgba(232,199,146,.8)}

@@ -386,6 +386,7 @@ function openImg(dir, count, title, dl){
   pdfPage = Math.min(Math.max(1, pdfLoad(dir)), count);
   if(window.bookOfflineInfo) window.bookOfflineInfo(dir, count, dl);
   showImg();
+  if(window.__applyPdfMode) window.__applyPdfMode();
 }
 
 function closePdf(){
@@ -819,4 +820,110 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
     next.scrollIntoView({block: 'center'});
     playCard(next);
   });
+})();
+
+/* وضع القراءة: صفحة واحدة أو تمرير مستمر، وبيتحفظ الاختيار على الجهاز */
+(function(){
+  var modeBtn = document.querySelector('[data-pdf-mode]');
+  if(!modeBtn) return;
+  var view = 'single';
+  try{ view = localStorage.getItem('pdfMode') || 'single'; }catch(e){}
+  var box = null, io = null;
+
+  function label(){
+    modeBtn.textContent = (view === 'scroll') ? 'تمرير مستمر' : 'صفحة واحدة';
+    modeBtn.setAttribute('aria-pressed', String(view === 'scroll'));
+  }
+
+  function build(){
+    if(!box){ box = document.createElement('div'); box.id = 'pdfScroll'; stage.appendChild(box); }
+    if(box.dataset.dir === imgDir && box.childElementCount === imgCount) return;
+    box.innerHTML = '';
+    box.dataset.dir = imgDir;
+    for(var i = 1; i <= imgCount; i++){
+      var im = document.createElement('img');
+      im.className = 'pdf-scroll-img';
+      im.alt = '';
+      im.dataset.page = String(i);
+      im.dataset.src = imgDir + i + '.jpg';
+      im.dataset.alt = imgDir + 'p-' + (i < 10 ? '0' : '') + i + '.jpg';
+      im.onerror = function(){
+        if(this.dataset.try2) return;
+        this.dataset.try2 = '1';
+        this.src = this.dataset.alt;
+      };
+      box.appendChild(im);
+    }
+  }
+
+  function lazy(){
+    if(io) io.disconnect();
+    io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(!en.isIntersecting) return;
+        var im = en.target;
+        if(!im.getAttribute('src')) im.src = im.dataset.src;
+      });
+    }, {root: stage, rootMargin: '900px 0px'});
+    [].forEach.call(box.querySelectorAll('img'), function(im){ io.observe(im); });
+  }
+
+  function counter(){
+    if(view !== 'scroll' || !box) return;
+    var top = stage.scrollTop + 60, best = 1;
+    [].forEach.call(box.querySelectorAll('img'), function(im){
+      if(im.offsetTop <= top) best = +im.dataset.page;
+    });
+    if(best !== pdfPage){
+      pdfPage = best;
+      cnt.textContent = ar(pdfPage) + ' / ' + ar(imgCount);
+      pdfStore(imgDir, pdfPage);
+    }
+  }
+
+  function restore(){
+    var im = box && box.querySelector('[data-page="' + pdfPage + '"]');
+    if(!im) return;
+    requestAnimationFrame(function(){ stage.scrollTop = im.offsetTop; });
+  }
+
+  function apply(){
+    if(!imgMode){ modeBtn.hidden = true; return; }
+    modeBtn.hidden = false;
+    label();
+    var im = document.getElementById('pdfImg');
+    if(view === 'scroll'){
+      build(); lazy();
+      box.style.display = 'block';
+      if(im) im.style.display = 'none';
+      restore();
+    } else {
+      if(box) box.style.display = 'none';
+      if(im){ im.style.display = 'block'; }
+    }
+  }
+
+  modeBtn.addEventListener('click', function(){
+    view = (view === 'scroll') ? 'single' : 'scroll';
+    try{ localStorage.setItem('pdfMode', view); }catch(e){}
+    if(view === 'single' && imgMode){ showImg(); }
+    apply();
+  });
+
+  stage.addEventListener('scroll', counter, {passive: true});
+
+  /* في وضع التمرير، أزرار السابق/التالي بتنقّل بين الصفحات */
+  document.addEventListener('click', function(e){
+    if(view !== 'scroll' || !imgMode) return;
+    var nx = e.target.closest && e.target.closest('[data-pdf-next]');
+    var pv = e.target.closest && e.target.closest('[data-pdf-prev]');
+    if(!nx && !pv) return;
+    e.preventDefault(); e.stopPropagation();
+    var target = Math.min(Math.max(1, pdfPage + (nx ? 1 : -1)), imgCount);
+    var im = box && box.querySelector('[data-page="' + target + '"]');
+    if(im){ stage.scrollTop = im.offsetTop; pdfPage = target; cnt.textContent = ar(pdfPage) + ' / ' + ar(imgCount); pdfStore(imgDir, pdfPage); }
+  }, true);
+
+  window.__applyPdfMode = apply;
+  label();
 })();

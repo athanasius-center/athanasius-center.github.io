@@ -608,3 +608,13 @@ h1,h2,h3{font-family:'Amiri',Georgia,serif;font-weight:700;line-height:1.4;margi
   background:rgba(232,199,146,.16);color:#f6e6c6;cursor:pointer;white-space:nowrap}
 #pdfOffline:disabled{opacity:.6}
 .pdf-offline-note{font-size:11.5px;color:#e8c792;white-space:nowrap}
+
+/* أزرار المشاركة */
+.share-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.share-btn{
+  font-size:11.5px;line-height:1;padding:5px 9px;border-radius:999px;cursor:pointer;
+  color:#5a1414;background:rgba(232,199,146,.18);border:1px solid rgba(169,133,60,.5);
+  white-space:nowrap;user-select:none
+}
+.share-btn:hover,.share-btn:focus-visible{background:rgba(232,199,146,.4);outline:none}
+.card .share-row{position:relative;z-index:2}

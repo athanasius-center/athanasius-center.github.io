@@ -686,3 +686,52 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
   }
   btn.addEventListener('click', save);
 })();
+
+/* مشاركة: واتساب / فيسبوك / نسخ الرابط — بالعنوان ولينك الكتاب نفسه */
+(function(){
+  function openExt(u){ window.open(u, '_blank', 'noopener'); }
+  function act(s){
+    var kind = s.getAttribute('data-share');
+    var url = s.getAttribute('data-url');
+    var title = s.getAttribute('data-title') || '';
+    if(!url) return;
+    if(kind === 'wa'){
+      openExt('https://wa.me/?text=' + encodeURIComponent(title ? title + '\n' + url : url));
+    } else if(kind === 'fb'){
+      openExt('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url));
+    } else if(kind === 'copy'){
+      var label = s.textContent;
+      var done = function(){ s.textContent = 'اتنسخ ✓'; setTimeout(function(){ s.textContent = label; }, 1600); };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(done, function(){ window.prompt('انسخ الرابط', url); });
+      } else {
+        window.prompt('انسخ الرابط', url);
+      }
+    }
+  }
+  document.addEventListener('click', function(e){
+    var s = e.target.closest && e.target.closest('.share-btn');
+    if(!s) return;
+    e.preventDefault(); e.stopPropagation(); act(s);
+  }, true);
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Enter' && e.key !== ' ') return;
+    var s = e.target.closest && e.target.closest('.share-btn');
+    if(!s) return;
+    e.preventDefault(); e.stopPropagation(); act(s);
+  }, true);
+})();
+
+/* لينك مباشر لمحاضرة صوتية: audio.html#a-001 بيفتح المشغل على طول */
+(function(){
+  function openAudio(){
+    var m = /^#a-([A-Za-z0-9_-]+)$/.exec(location.hash || '');
+    if(!m) return;
+    var c = document.querySelector('.audio-card[data-slug="' + m[1] + '"]');
+    if(!c) return;
+    c.scrollIntoView({block: 'center'});
+    if(typeof openPlayer === 'function') openPlayer(c);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openAudio);
+  else setTimeout(openAudio, 0);
+})();

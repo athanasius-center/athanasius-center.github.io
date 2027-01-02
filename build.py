@@ -146,6 +146,20 @@ def lecture_card(l):
         </span>
       </a>'''
 
+
+def audio_slug(a):
+    import re as _re
+    m = _re.search(r"(\d+)", (a.get("file") or "").split("/")[-1])
+    return m.group(1) if m else "x"
+
+def share_row(url, title, extra_cls=""):
+    u = e(url); t = e(title)
+    return (f'<span class="share-row{extra_cls}">'
+            f'<span class="share-btn" role="button" tabindex="0" data-share="wa" data-url="{u}" data-title="{t}">واتساب</span>'
+            f'<span class="share-btn" role="button" tabindex="0" data-share="fb" data-url="{u}" data-title="{t}">فيسبوك</span>'
+            f'<span class="share-btn" role="button" tabindex="0" data-share="copy" data-url="{u}" data-title="{t}">نسخ الرابط</span>'
+            f'</span>')
+
 def pub_card(p):
     href = p.get("file") or p.get("post") or "#"
     meta = " · ".join([x for x in [p.get("author") or "", ar_size(p.get("size"))] if x])
@@ -160,6 +174,8 @@ def pub_card(p):
         extra = ""
     sec = p.get("section")
     bgcls, bgimg = card_bg(sec, p["title"], p.get("image"), p.get("imgpos"))
+    share_url = f'{BASE}book-{slug_of(p)}.html' if p.get("file") else href
+    share = share_row(share_url, p["title"])
     return f'''<a class="card pub in{bgcls}" href="{e(href)}"{extra} data-section="{e(sec or "")}" target="_blank" rel="noopener">
         {bgimg}
         <span class="card-body">
@@ -168,6 +184,7 @@ def pub_card(p):
           {desc}
           <span class="card-meta">{f"<span>{e(meta)}</span>" if meta else ""}</span>
           {tag}
+          {share}
         </span>
       </a>'''
 
@@ -183,7 +200,8 @@ def audio_card(a):
           <button class="prate" type="button" dir="ltr" aria-label="سرعة التشغيل">1×</button>
         </span>'''
         bgcls, bgimg = card_bg(a.get("section"), a["title"], a.get("image"), a.get("imgpos"))
-        return f'''<div class="card audio-card in{bgcls}" data-src="{e(a["file"])}" data-title="{e(a["title"])}" data-section="{e(a.get("section") or "")}">
+        share = share_row(f'{BASE}audio.html#a-{audio_slug(a)}', a["title"])
+        return f'''<div class="card audio-card in{bgcls}" data-src="{e(a["file"])}" data-slug="{audio_slug(a)}" data-title="{e(a["title"])}" data-section="{e(a.get("section") or "")}">
         {bgimg}
         <span class="card-body">
           <span class="card-series">{e(a.get("section") or a.get("series") or "محاضرة صوتية")}</span>
@@ -191,6 +209,7 @@ def audio_card(a):
           {desc}
           <span class="card-meta">{f"<span>{e(meta)}</span>" if meta else ""}</span>
           {body}
+          {share}
         </span>
       </div>'''
     bgcls, bgimg = card_bg(a.get("section"), a["title"], a.get("image"), a.get("imgpos"))
@@ -287,7 +306,7 @@ def head(title, desc, canonical, extra_ld=""):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=59">
+<link rel="stylesheet" href="style.css?v=60">
 {jsonld(ORG_LD)}
 {jsonld(WEBSITE_LD)}
 {extra_ld}
@@ -367,7 +386,7 @@ def footer():
   </div>
 </div>
 
-<script src="app.js?v=46"></script>
+<script src="app.js?v=47"></script>
 </body>
 </html>
 '''

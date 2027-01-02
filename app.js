@@ -452,3 +452,66 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
     staggerCards(grid);
   });
 });
+
+/* سحب الكتاب بالصباع: بيلف مع صباعك 1:1 في الاتجاهين،
+   وأول ما ترفع صباعك بيكمّل لفّته من نفس الزاوية اللي وقف عندها */
+(function(){
+  var DEG = 0.55, SPIN = 48, START = -22;
+  var bk = document.querySelector('.bk');
+  if(!bk) return;
+  var d = bk.querySelector('.bk3d'), btn = bk.querySelector('.bk-btn');
+  if(!d || !btn) return;
+  var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var drag = false, sx = 0, base = 0, angle = START, moved = 0;
+
+  function angleNow(){
+    var t = getComputedStyle(d).transform, v;
+    if(t && t.indexOf('matrix3d') === 0){
+      v = t.slice(9, -1).split(',').map(Number);
+      return Math.atan2(-v[2], v[0]) * 180 / Math.PI;
+    }
+    if(t && t.indexOf('matrix') === 0){
+      v = t.slice(7, -1).split(',').map(Number);
+      return Math.atan2(v[1], v[0]) * 180 / Math.PI;
+    }
+    return START;
+  }
+  function paint(a){ d.style.transform = 'rotateX(4deg) rotateY(' + a.toFixed(2) + 'deg)'; }
+
+  btn.addEventListener('pointerdown', function(e){
+    if(e.button && e.button !== 0) return;
+    drag = true; moved = 0; sx = e.clientX;
+    angle = base = angleNow();
+    d.style.animation = 'none';
+    paint(angle);
+    try{ btn.setPointerCapture(e.pointerId); }catch(_){}
+  });
+
+  btn.addEventListener('pointermove', function(e){
+    if(!drag) return;
+    var dx = e.clientX - sx;
+    if(Math.abs(dx) > moved) moved = Math.abs(dx);
+    angle = base + dx * DEG;
+    paint(angle);
+  });
+
+  function release(){
+    if(!drag) return;
+    drag = false;
+    if(reduced){ paint(angle); return; }
+    /* نكمل من نفس الزاوية: نأخر الأنيميشن بمقدار اللي فات من اللفة */
+    var delta = ((angle - START) % 360 + 360) % 360;
+    d.style.animation = 'none';
+    void d.offsetWidth;
+    d.style.animationDelay = '-' + (delta / 360 * SPIN).toFixed(3) + 's';
+    d.style.animation = '';
+    d.style.transform = '';
+  }
+  btn.addEventListener('pointerup', release);
+  btn.addEventListener('pointercancel', release);
+  btn.addEventListener('pointerleave', function(e){ if(drag && !e.buttons) release(); });
+  /* لمسة عابرة أو سحبة صغيرة ما تسيبش الكتاب واقف ولا تفتحه */
+  btn.addEventListener('click', function(e){
+    if(moved > 8){ e.preventDefault(); e.stopPropagation(); }
+  }, true);
+})();

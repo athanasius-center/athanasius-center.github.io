@@ -569,13 +569,12 @@ h1,h2,h3{font-family:'Amiri',Georgia,serif;font-weight:700;line-height:1.4;margi
 .bk-meta{font-size:12px;color:rgba(58,16,23,.6);min-height:1em}
 .bk-open{margin-top:4px;padding:7px 16px;font-size:13px}
 
-/* الكتاب بيلف لوحده بهدوء، ويقف لما تلمسه */
+/* الكتاب بيلف لوحده، وتقدر تسحبه بصبعك */
 @keyframes bkSpin{
   from{transform:rotateX(4deg) rotateY(-22deg)}
   to{transform:rotateX(4deg) rotateY(338deg)}
 }
 .bk3d{animation:bkSpin 48s linear infinite}
-.bk:hover .bk3d,.bk:focus-within .bk3d{animation-play-state:paused}
 .bk.turned .bk3d{animation:none;transform:rotateX(4deg) rotateY(158deg)}
 
 @media (max-width:520px){

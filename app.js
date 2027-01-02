@@ -328,6 +328,7 @@ async function openPdf(url, title){
   pdfKey = url;
   pdfTitle.textContent = title || '';
   pdfDl.href = url;
+  if(window.bookOfflineInfo) window.bookOfflineInfo(null, 0, url);
   cnt.textContent = '…';
   stage.querySelector('.pdf-loading')?.remove();
   canvas.style.display = 'none';
@@ -383,6 +384,7 @@ function openImg(dir, count, title, dl){
   canvas.style.display = 'none';
   stage.querySelector('.pdf-loading')?.remove();
   pdfPage = Math.min(Math.max(1, pdfLoad(dir)), count);
+  if(window.bookOfflineInfo) window.bookOfflineInfo(dir, count, dl);
   showImg();
 }
 
@@ -614,4 +616,73 @@ document.querySelectorAll('.sec-chips').forEach(bar => {
   }
   q.addEventListener('input', run);
   q.addEventListener('search', run);
+})();
+
+/* نزّل الكتاب للقراءة من غير نت: بنحفظ صفحات الكتاب في الكاش بتاع المتصفح */
+(function(){
+  var btn = document.getElementById('pdfOffline');
+  var note = document.getElementById('pdfOfflineNote');
+  if(!btn || !note) return;
+  var dir = null, pages = 0, pdf = null, busy = false;
+  function say(t){ note.textContent = t || ''; }
+  function arN(n){ try{ return ar(n); }catch(e){ return String(n); } }
+
+  if('serviceWorker' in navigator){
+    try{ navigator.serviceWorker.register('sw.js'); }catch(e){}
+  }
+
+  window.bookOfflineInfo = function(d, p, f){
+    dir = d; pages = p || 0; pdf = f || null;
+    if(!('caches' in window)){ btn.hidden = true; return; }
+    btn.hidden = false;
+    say('');
+    if(dir && pages) cachedCount().then(function(n){
+      if(n >= pages) say('متاح من غير نت ✓');
+      else if(n > 0) say('اتحفظ ' + arN(n) + ' من ' + arN(pages) + ' صفحة');
+    });
+  };
+
+  function cacheName(){ return 'book-' + String(dir || pdf || 'x').replace(/[^0-9a-zA-Z]/g, ''); }
+  async function cachedCount(){
+    try{
+      var c = await caches.open(cacheName());
+      var keys = await c.keys();
+      return keys.filter(function(k){ return /\.(jpg|jpeg|png)$/i.test(k.url); }).length;
+    }catch(e){ return 0; }
+  }
+
+  async function save(){
+    if(busy) return;
+    if(!dir && !pdf){ say('مفيش كتاب مفتوح'); return; }
+    busy = true; btn.disabled = true;
+    try{
+      var c = await caches.open(cacheName());
+      var done = 0, miss = 0;
+      if(dir && pages){
+        for(var i = 1; i <= pages; i++){
+          var names = [dir + i + '.jpg', dir + 'p-' + (i < 10 ? '0' : '') + i + '.jpg'];
+          var ok = false;
+          for(var k = 0; k < names.length; k++){
+            try{
+              if(await c.match(names[k])){ ok = true; break; }
+              var r = await fetch(names[k], {cache: 'reload'});
+              if(r && r.ok){ await c.put(names[k], r.clone()); ok = true; break; }
+            }catch(e){}
+          }
+          if(!ok) miss++;
+          done++;
+          say('بيتحفظ… ' + arN(done) + ' / ' + arN(pages));
+        }
+      }
+      if(pdf){
+        try{ var rp = await fetch(pdf, {cache: 'reload'}); if(rp && rp.ok) await c.put(pdf, rp.clone()); }catch(e){}
+      }
+      if(navigator.storage && navigator.storage.persist){ try{ await navigator.storage.persist(); }catch(e){} }
+      say(miss ? ('اتحفظ ' + arN(pages - miss) + ' من ' + arN(pages) + ' صفحة') : 'متاح من غير نت ✓');
+    }catch(e){
+      say('ماعرفتش أحفظ الكتاب');
+    }
+    busy = false; btn.disabled = false;
+  }
+  btn.addEventListener('click', save);
 })();

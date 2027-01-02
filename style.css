@@ -602,3 +602,9 @@ h1,h2,h3{font-family:'Amiri',Georgia,serif;font-weight:700;line-height:1.4;margi
 .pub-search:focus{border-color:var(--maroon);box-shadow:0 0 0 3px rgba(169,133,60,.18)}
 .search-empty{font-size:13.5px;color:rgba(58,16,23,.65)}
 .card.noq{display:none!important}
+
+/* نزّل للقراءة من غير نت */
+#pdfOffline{font:inherit;font-size:12.5px;padding:6px 10px;border-radius:999px;border:1px solid rgba(232,199,146,.6);
+  background:rgba(232,199,146,.16);color:#f6e6c6;cursor:pointer;white-space:nowrap}
+#pdfOffline:disabled{opacity:.6}
+.pdf-offline-note{font-size:11.5px;color:#e8c792;white-space:nowrap}

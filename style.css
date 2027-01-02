@@ -501,10 +501,10 @@ h1,h2,h3{font-family:'Amiri',Georgia,serif;font-weight:700;line-height:1.4;margi
 .shelf{position:relative;padding:0 0 6px}
 .shelf-books{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:26px 30px;position:relative;z-index:2}
 .shelf-rail{
-  position:absolute;top:240px;left:50%;right:auto;transform:translateX(-50%);
-  width:min(560px,calc(100% - 40px));height:3px;border-radius:2px;
-  background:linear-gradient(90deg,rgba(90,22,29,0),#5a161d 12%,#8a6a1f 50%,#5a161d 88%,rgba(90,22,29,0));
-  box-shadow:0 7px 16px -6px rgba(58,13,20,.45),0 1px 0 rgba(232,199,146,.35);
+  position:absolute;top:243px;left:50%;right:auto;transform:translateX(-50%);
+  width:min(520px,calc(100% - 32px));height:4px;border-radius:2px;
+  background:linear-gradient(90deg,rgba(90,22,29,0),#5a161d 14%,#8a6a1f 50%,#5a161d 86%,rgba(90,22,29,0));
+  box-shadow:0 8px 16px -8px rgba(58,13,20,.5),0 1px 0 rgba(232,199,146,.3);
   pointer-events:none;z-index:1;
 }
 .bk{width:198px;display:flex;flex-direction:column;align-items:center;position:relative;z-index:2}
@@ -556,11 +556,11 @@ h1,h2,h3{font-family:'Amiri',Georgia,serif;font-weight:700;line-height:1.4;margi
 .bk-orn{color:rgba(232,199,146,.75);font-size:11px;position:relative;z-index:1}
 /* ظل الكتاب على الرف: برّه الكتاب بس */
 .bk::after{
-  content:"";position:absolute;top:236px;left:50%;transform:translateX(-50%);
-  width:150px;height:14px;border-radius:50%;pointer-events:none;z-index:0;
-  background:radial-gradient(50% 50% at 50% 50%,rgba(58,13,20,.38),rgba(58,13,20,0) 72%);
+  content:"";position:absolute;top:238px;left:50%;transform:translateX(-50%);
+  width:168px;height:20px;border-radius:50%;pointer-events:none;z-index:2;
+  background:radial-gradient(50% 50% at 50% 50%,rgba(46,10,16,.5),rgba(46,10,16,0) 70%);
 }
-.bk-info{position:relative;z-index:2;margin-top:26px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:7px}
+.bk-info{position:relative;z-index:2;margin-top:34px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:7px}
 .bk-stage{
   font-size:11.5px;letter-spacing:0;color:#5a1414;border:1px solid rgba(169,133,60,.55);
   border-radius:999px;padding:2px 10px;background:rgba(232,199,146,.16);
@@ -581,10 +581,10 @@ h1,h2,h3{font-family:'Amiri',Georgia,serif;font-weight:700;line-height:1.4;margi
 @media (max-width:520px){
   .shelf-band{padding:20px 10px 0}
   .shelf-books{gap:20px 12px}
-  .shelf-rail{top:208px;width:min(320px,calc(100% - 24px))}
+  .shelf-rail{top:211px;width:min(300px,calc(100% - 24px))}
   .bk{width:164px}
   .bk-btn,.bk3d{width:152px;height:214px}
-  .bk::after{top:204px;width:132px;height:12px}
+  .bk::after{top:206px;width:148px;height:18px}
   .bk-title{font-size:14.5px;max-width:160px}
 }
 @media (prefers-reduced-motion:reduce){
